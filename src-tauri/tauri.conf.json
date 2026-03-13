@@ -1,0 +1,32 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Tauri-Web-秦曱凧",
+  "version": "0.1.0",
+  "identifier": "com.win.tauri-web",
+  "plugins": {
+    "webview": {
+      "browser_args": [
+        "--ignore-certificate-errors",
+        "--allow-running-insecure-content",
+        "--disable-web-security",
+        "--disable-features=VizDisplayCompositor"
+      ]
+    }
+  },
+  "build": {
+    "frontendDist": "../占位目录"
+  },
+  "app": {
+    "withGlobalTauri": false,
+    "windows": [],
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": false,
+    "icon": [
+      "icons/icon.ico"
+    ]
+  }
+}

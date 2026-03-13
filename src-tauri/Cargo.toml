@@ -1,0 +1,66 @@
+# ========== 包定义部分 ==========
+# 声明这是一个 Rust 包的元数据部分
+[package]
+name = "tauri-web" # 包的名称，用于 cargo 编译和依赖管理
+version = "0.1.0"  # 包的版本号，遵循语义化版本规范 (Semantic Versioning)
+# 包的简短描述，会显示在 crates.io 等平台上
+description = "使用 Webview 打开指定网站"
+authors = ["B站 秦曱凧"]              # 包的作者信息
+edition = "2021"                  # 使用的 Rust Edition 版本，"2021" 表示使用 Rust 2021 Edition
+
+# ==== 定义二进制可执行文件的编译规则 ====
+[[bin]]
+# 指定生成的可执行文件的名称
+name = "Tauri-Web-秦曱凧"
+# 可执行文件的入口源代码文件路径
+path = "src/main.rs"
+
+# ========== 库配置部分 ==========
+# 配置库（library）的编译选项，与二进制文件（bin）相对
+[lib]
+# 库的名称，这将是其他 crate 引用此库时使用的名称
+name = "tauri_web_lib"
+# 指定生成的库类型：
+# - staticlib: 静态库，用于与其他语言链接
+# - cdylib: 动态库（C-compatible dynamic library），用于 FFI
+# - rlib: Rust 自己的库格式，用于 Rust crate 之间的依赖
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+# ========== 构建依赖部分 ==========
+# 构建脚本依赖，这些依赖仅在构建时（编译期间）使用
+[build-dependencies]
+# Tauri 的构建工具包，版本 2，不包含任何额外特性
+tauri-build = { version = "2", features = [] }
+
+# ========== 编译优化配置部分 ==========
+# 用于控制生产环境（release 模式）下的编译行为
+[profile.release]
+# 启用链接时优化，显著减小体积但增加编译时间
+lto = true
+# 移除调试符号
+debug = false
+# 移除未使用的代码段
+codegen-units = 1
+# 激进优化级别
+opt-level = 3
+# 自动移除未使用的 crate 和函数
+panic = "abort"
+# 剥离所有符号信息
+strip = true
+
+# ========== 运行时依赖部分 ==========
+# 程序运行时需要的依赖库
+[dependencies]
+# Tauri 核心库，版本 2，不包含任何额外特性
+# 提供创建窗口、系统托盘等核心功能
+tauri = { version = "2", features = [] }
+# serde_json 用于 JSON 数据的序列化和反序列化
+# 版本 "1" 表示使用最新的 1.x 版本
+serde_json = "1"
+# Tauri 插件：opener
+# 用于打开文件、URL 等外部资源
+tauri-plugin-opener = "2"
+# url 库用于解析和处理 URL 地址
+url = "2"
+# 添加位图处理库用来设置图标
+image = "0.25"
