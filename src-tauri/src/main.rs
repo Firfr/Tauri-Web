@@ -15,19 +15,19 @@ use tauri::{WebviewUrl, WebviewWindowBuilder};
 // 程序主函数入口
 fn main() {
   #[cfg(debug_assertions)]
-  eprintln!("[调试] === 程序启动 ===");
+  println!("[调试] === 程序启动 ===");
 
   #[cfg(debug_assertions)]
-  eprintln!("[调试] 获取可执行文件路径");
+  println!("[调试] 获取可执行文件路径");
   let exe_dir = match env::current_exe() {
     Ok(exe_path) => {
       #[cfg(debug_assertions)]
-      eprintln!("[调试] 获取到 exe 路径：{:?}", exe_path);
+      println!("[调试] 获取到 exe 路径：{:?}", exe_path);
 
       match exe_path.parent() {
         Some(dir) => {
           #[cfg(debug_assertions)]
-          eprintln!("[调试] 获取到 exe 目录：{:?}", dir);
+          println!("[调试] 获取到 exe 目录：{:?}", dir);
           dir.to_path_buf()
         }
         None => {
@@ -48,10 +48,10 @@ fn main() {
   let data_dir = exe_dir.join("数据");
 
   #[cfg(debug_assertions)]
-  eprintln!("[调试] 开始初始化 Tauri 应用构建器");
+  println!("[调试] 开始初始化 Tauri 应用构建器");
 
   #[cfg(debug_assertions)]
-  eprintln!("[调试] 🔍 查找自定义图标...");
+  println!("[调试] 🔍 查找自定义图标...");
 
   let icon_extensions = ["png", "ico", "jpg", "jpeg"];
   let mut icon_path_str: Option<String> = None;
@@ -60,16 +60,16 @@ fn main() {
     let candidate = data_dir.join(format!("图标.{}", ext));
 
     #[cfg(debug_assertions)]
-    eprintln!("[调试] 尝试 #{}: {}", _index + 1, candidate.display());
+    println!("[调试] 尝试 #{}: {}", _index + 1, candidate.display());
 
     if candidate.exists() {
       #[cfg(debug_assertions)]
-      eprintln!("[调试] ✅ 发现图标文件：{:?} (格式：{})", candidate, ext);
+      println!("[调试] ✅ 发现图标文件：{:?} (格式：{})", candidate, ext);
       icon_path_str = Some(candidate.to_string_lossy().to_string());
       break;
     } else {
       #[cfg(debug_assertions)]
-      eprintln!("[调试] ⏭️  未找到：{:?}", candidate);
+      println!("[调试] ⏭️  未找到：{:?}", candidate);
     }
   }
 
@@ -87,15 +87,17 @@ fn main() {
   };
 
   #[cfg(debug_assertions)]
-  eprintln!("[调试] 设置 WebView2 数据目录");
+  println!("[调试] 设置 WebView2 数据目录");
 
   #[cfg(debug_assertions)]
-  eprintln!("[调试] 数据目录路径：{:?}", data_dir);
+  println!("[调试] 数据目录路径：{:?}", data_dir);
 
   if let Err(_e) = fs::create_dir_all(&data_dir) {
     #[cfg(debug_assertions)]
-    eprintln!("[调试] ❌ 创建数据目录失败：{:?}", _e);
-    eprintln!("      无法创建数据目录：{:?}", _e);
+    {
+      eprintln!("[调试] ❌ 创建数据目录失败：{:?}", _e);
+      eprintln!("      无法创建数据目录：{:?}", _e);
+    }
   } else {
     #[cfg(debug_assertions)]
     eprintln!("[调试] ✅ 数据目录创建成功");
@@ -108,49 +110,51 @@ fn main() {
     .plugin(tauri_plugin_opener::init())
     .setup(move |app| {
       #[cfg(debug_assertions)]
-      eprintln!("[调试] === 进入 setup 钩子函数 ===");
+      println!("[调试] === 进入 setup 钩子函数 ===");
 
       let config_path = exe_dir.join("配置.json");
       #[cfg(debug_assertions)]
-      eprintln!("[调试] 配置文件路径：{:?}", config_path);
+      println!("[调试] 配置文件路径：{:?}", config_path);
 
       if !config_path.exists() {
         #[cfg(debug_assertions)]
-        eprintln!("[调试] ❌ 配置文件不存在");
-        eprintln!("错误：未在程序同级目录找到 '配置.json'");
+        {
+          println!("[调试] ❌ 配置文件不存在");
+          println!("错误：未在程序同级目录找到 '配置.json'");
+        }
         return Err("缺少配置文件".into());
       }
 
       #[cfg(debug_assertions)]
-      eprintln!("[调试] ✅ 配置文件存在，开始读取...");
+      println!("[调试] ✅ 配置文件存在，开始读取...");
 
       let content = fs::read_to_string(&config_path)?;
       #[cfg(debug_assertions)]
-      eprintln!("[调试] 配置文件内容：{}", content);
+      println!("[调试] 配置文件内容：{}", content);
 
       let json: Value = serde_json::from_str(&content)?;
       #[cfg(debug_assertions)]
-      eprintln!("[调试] ✅ JSON 解析成功：{:?}", json);
+      println!("[调试] ✅ JSON 解析成功：{:?}", json);
 
       let url = json["网址"]
         .as_str()
         .ok_or("配置文件中必须包含 '网址' 字段")?;
       #[cfg(debug_assertions)]
-      eprintln!("[调试] ✅ 提取网址：{}", url);
+      println!("[调试] ✅ 提取网址：{}", url);
 
       let title = json["标题"].as_str().unwrap_or("Tauri Web 秦曱凧");
       #[cfg(debug_assertions)]
-      eprintln!("[调试] ✅ 提取标题：{}", title);
+      println!("[调试] ✅ 提取标题：{}", title);
 
       #[cfg(debug_assertions)]
-      eprintln!("[调试] 🔄 开始创建窗口...");
+      println!("[调试] 🔄 开始创建窗口...");
       #[cfg(debug_assertions)]
-      eprintln!("[调试] URL: {}", url);
+      println!("[调试] URL: {}", url);
 
       let parsed_url = match url.parse::<url::Url>() {
         Ok(u) => {
           #[cfg(debug_assertions)]
-          eprintln!("[调试] ✅ URL 解析成功");
+          println!("[调试] ✅ URL 解析成功");
           u
         }
         Err(e) => {
@@ -167,12 +171,12 @@ fn main() {
 
       if !icon_path_str.is_empty() && Path::new(&icon_path_str).exists() {
         #[cfg(debug_assertions)]
-        eprintln!("[调试] 🎨 加载自定义图标：{}", icon_path_str);
+        println!("[调试] 🎨 加载自定义图标：{}", icon_path_str);
 
         match load_icon_from_file(&icon_path_str) {
           Ok(icon) => {
             #[cfg(debug_assertions)]
-            eprintln!("[调试] ✅ 图标加载成功");
+            println!("[调试] ✅ 图标加载成功");
             window_builder = window_builder.icon(icon).expect("设置图标失败");
           }
           Err(_e) => {
@@ -182,16 +186,16 @@ fn main() {
         }
       } else {
         #[cfg(debug_assertions)]
-        eprintln!("[调试] ℹ️  使用默认图标");
+        println!("[调试] ℹ️  使用默认图标");
       }
 
       let _window = window_builder.build()?;
 
       #[cfg(debug_assertions)]
       {
-        eprintln!("[调试] ✅ 窗口创建成功");
-        eprintln!("[调试] 标题：{}", title);
-        eprintln!("[调试] URL: {}", url);
+        println!("[调试] ✅ 窗口创建成功");
+        println!("[调试] 标题：{}", title);
+        println!("[调试] URL: {}", url);
       }
 
       Ok(())
@@ -200,7 +204,7 @@ fn main() {
     .expect("运行程序时出错");
 
   #[cfg(debug_assertions)]
-  eprintln!("[调试] === 程序结束 ===");
+  println!("[调试] === 程序结束 ===");
 }
 
 // 图标加载辅助函数
